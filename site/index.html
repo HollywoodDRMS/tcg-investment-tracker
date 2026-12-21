@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hold Watch</title>
+<meta name="description" content="Pokémon and One Piece cards and sealed product with the steadiest price climbs, from TCGplayer price history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e9edf3;
+  --sheet: #f8fafc;
+  --ink: #18202c;
+  --ink-2: #4b5667;
+  --ink-3: #7a8495;
+  --rule: #d3d9e2;
+  --up: #17804f;
+  --down: #c0392f;
+  --warn: #b26a00;
+  --mark: #2546c9;
+  --mark-soft: #dfe5fb;
+  --score-hi: #17804f;
+  --score-mid: #2546c9;
+  --score-lo: #7a8495;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121722; --sheet: #1a2130; --ink: #eef1f6; --ink-2: #b3bccb; --ink-3: #8590a3;
+    --rule: #2b3445; --up: #3fc386; --down: #ff7a6e; --warn: #f0ad45;
+    --mark: #8ea4ff; --mark-soft: #26305a; --score-hi: #3fc386; --score-mid: #8ea4ff; --score-lo: #8590a3;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121722; --sheet: #1a2130; --ink: #eef1f6; --ink-2: #b3bccb; --ink-3: #8590a3;
+  --rule: #2b3445; --up: #3fc386; --down: #ff7a6e; --warn: #f0ad45;
+  --mark: #8ea4ff; --mark-soft: #26305a; --score-hi: #3fc386; --score-mid: #8ea4ff; --score-lo: #8590a3;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif; font-size: 16px; line-height: 1.45;
+  font-variation-settings: "wdth" 100;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+header { padding: 28px 0 10px; }
+h1 {
+  font-size: 44px; line-height: 1; margin: 0; font-weight: 800;
+  font-variation-settings: "wdth" 70; letter-spacing: -0.5px;
+}
+.sub { color: var(--ink-2); margin: 8px 0 0; max-width: 60ch; }
+.updated { color: var(--ink-3); font-size: 14px; margin-top: 6px; }
+
+.controls { padding: 12px 0 10px; }
+.seg { display: flex; gap: 4px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 4px; }
+.seg button {
+  flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.tabs { display: flex; gap: 18px; margin-top: 12px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button {
+  border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink-3);
+  padding: 8px 0 10px; min-height: 44px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mark); }
+.tools { display: flex; gap: 8px; margin-top: 10px; }
+.tools input, .tools select {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--rule); border-radius: 10px; min-height: 44px; padding: 0 12px;
+}
+.tools input { flex: 1; min-width: 0; }
+.note {
+  margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn);
+  background: var(--sheet); color: var(--ink-2); font-size: 14px; border-radius: 0 8px 8px 0;
+}
+
+ol.list { list-style: none; margin: 12px 0 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.row { border-top: 1px solid var(--rule); }
+.row:first-child { border-top: 0; }
+.row > button {
+  width: 100%; display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.thumb { width: 48px; height: 66px; border-radius: 4px; background: var(--rule); object-fit: cover; display: block; }
+.thumb.ph { display: grid; place-items: center; color: var(--ink-3); font-size: 10px; line-height: 1.2; text-align: center; padding: 2px; }
+.name { font-weight: 650; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.set { color: var(--ink-3); font-size: 13.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line2 { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.chg { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chg.up { color: var(--up); } .chg.down { color: var(--down); }
+.spark { width: 70px; height: 22px; display: block; margin: 6px 0 0 auto; }
+.score { text-align: right; min-width: 58px; }
+.score b {
+  display: block; font-size: 40px; line-height: 0.9; font-weight: 800;
+  font-variation-settings: "wdth" 62; font-variant-numeric: tabular-nums;
+}
+.score span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 3px; white-space: nowrap; }
+.hi b { color: var(--score-hi); } .mid b { color: var(--score-mid); } .lo b { color: var(--score-lo); }
+.spk b { color: var(--warn); }
+
+.detail { padding: 0 14px 16px; }
+.detail[hidden] { display: none; }
+.ranges { display: flex; gap: 6px; margin: 2px 0 8px; }
+.ranges button {
+  font: inherit; font-size: 14px; font-weight: 600; min-height: 36px; min-width: 48px; padding: 0 10px;
+  border: 1px solid var(--rule); border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer;
+}
+.ranges button[aria-pressed="true"] { background: var(--mark-soft); border-color: var(--mark); color: var(--ink); }
+.chart { position: relative; }
+.chart svg { width: 100%; height: 190px; display: block; touch-action: pan-y; }
+.readout { font-size: 14px; color: var(--ink-2); min-height: 20px; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.stats div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.stats small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.stats strong { font-variant-numeric: tabular-nums; }
+.reasons { margin: 0; padding-left: 18px; color: var(--ink-2); }
+.reasons li { margin: 3px 0; }
+.detail a { color: var(--mark); font-weight: 600; display: inline-block; margin-top: 10px; min-height: 44px; line-height: 44px; }
+
+.empty { padding: 28px 16px; text-align: center; color: var(--ink-2); }
+details.how { margin-top: 22px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 4px 16px; }
+details.how summary { font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+details.how p, details.how li { color: var(--ink-2); }
+.fine { color: var(--ink-3); font-size: 13.5px; margin-top: 18px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--mark); outline-offset: 2px;
+}
+@media (max-width: 420px) {
+  h1 { font-size: 38px; }
+  .score b { font-size: 34px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detail:not([hidden]) { animation: open .18s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Hold Watch</h1>
+    <p class="sub">Cards and sealed product whose prices have climbed the steadiest over the last 6 months. Higher score means a smoother, healthier climb.</p>
+    <div class="updated" id="updated">Loading prices…</div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Game">
+      <button data-game="pokemon" aria-pressed="true">Pokémon</button>
+      <button data-game="onepiece" aria-pressed="false">One Piece</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="cards" aria-selected="true">Cards</button>
+      <button role="tab" data-tab="sealed" aria-selected="false">Sealed</button>
+      <button role="tab" data-tab="spikes" aria-selected="false">Hype spikes</button>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search" aria-label="Search name or set">
+      <select id="sort" aria-label="Sort by">
+        <option value="score">Best score</option>
+        <option value="ch180">6-month change</option>
+        <option value="ch30">1-month change</option>
+        <option value="price">Price</option>
+      </select>
+    </div>
+  </div>
+
+  <p class="note" id="spikeNote" hidden>These jumped fast in the last month. Quick spikes often fall back, so they're kept out of the main list.</p>
+  <ol class="list" id="list"></ol>
+
+  <details class="how">
+    <summary>How the score works</summary>
+    <p>Every item gets up to 100 points from its last 6 months of TCGplayer market prices:</p>
+    <ul>
+      <li><strong>Growth (40)</strong>: how fast the price has been going up.</li>
+      <li><strong>Steadiness (30)</strong>: does it climb in a smooth line, or jump around?</li>
+      <li><strong>Calm (20)</strong>: small week-to-week swings score higher.</li>
+      <li><strong>Near its high (10)</strong>: items that crashed down from a peak lose points.</li>
+      <li><strong>Sealed from older sets get +5</strong>, since they're less likely to be reprinted soon.</li>
+    </ul>
+    <p>If most of the gain happened in the last month, it goes to Hype spikes instead.</p>
+  </details>
+  <p class="fine">This shows what prices did in the past. It can't predict what they'll do next, and it isn't financial advice. Cards under $10 and sealed under $25 are left out. Prices: TCGplayer market price via tcgcsv.com.</p>
+</div>
+
+<script>
+const state = { game: "pokemon", tab: "cards", q: "", sort: "score", open: null, range: 180 };
+let DATA = null;
+const $ = (s, el = document) => el.querySelector(s);
+const money = v => v == null ? "–" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2));
+const pctTxt = v => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(0) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function sparkSVG(series) {
+  const pts = series.slice(-60).map(p => p[1]);
+  if (pts.length < 2) return "";
+  const lo = Math.min(...pts), hi = Math.max(...pts), w = 70, h = 22;
+  const d = pts.map((v, i) => `${(i / (pts.length - 1) * w).toFixed(1)},${(h - 2 - (hi === lo ? .5 : (v - lo) / (hi - lo)) * (h - 4)).toFixed(1)}`).join(" ");
+  const col = pts[pts.length - 1] >= pts[0] ? "var(--up)" : "var(--down)";
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function scoreClass(it) {
+  if (it.spike) return "spk";
+  return it.score >= 70 ? "hi" : it.score >= 45 ? "mid" : "lo";
+}
+
+function items() {
+  if (!DATA) return [];
+  const g = DATA.games[state.game];
+  if (!g) return [];
+  let arr = (g[state.tab] || []).slice();
+  const q = state.q.trim().toLowerCase();
+  if (q) arr = arr.filter(it => (it.name + " " + it.set).toLowerCase().includes(q));
+  const k = state.sort;
+  if (k !== "score") arr.sort((a, b) => (b[k] ?? -1e9) - (a[k] ?? -1e9));
+  else if (state.tab === "spikes") arr.sort((a, b) => (b.ch30 ?? 0) - (a.ch30 ?? 0));
+  return arr;
+}
+
+function render() {
+  const list = $("#list");
+  $("#spikeNote").hidden = state.tab !== "spikes";
+  const arr = items();
+  if (!DATA) return;
+  if (!arr.length) {
+    list.innerHTML = `<li class="empty">${state.q ? "Nothing matches that search. Try a shorter name or the set name." : "Nothing here yet. The price robot fills this in after it has a few weeks of history."}</li>`;
+    return;
+  }
+  list.innerHTML = arr.slice(0, 150).map(it => {
+    const sub = it.sealed ? it.set : [it.set, it.sub && it.sub !== "Normal" ? it.sub : ""].filter(Boolean).join(", ");
+    const spk = state.tab === "spikes";
+    const ch = spk ? it.ch30 : (it.ch180 ?? it.ch90);
+    const chLabel = spk ? "1 mo" : it.ch180 != null ? "6 mo" : "3 mo";
+    const img = it.img ? `<img class="thumb" loading="lazy" alt="" src="${esc(it.img)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumb ph',textContent:'No image'}))">` : `<div class="thumb ph">No image</div>`;
+    const open = state.open === it.id;
+    return `<li class="row" data-id="${esc(it.id)}">
+      <button aria-expanded="${open}">
+        ${img}
+        <div style="min-width:0">
+          <div class="name">${esc(it.name)}</div>
+          <div class="set">${esc(sub)}</div>
+          <div class="line2"><span class="price">${money(it.price)}</span><span class="chg ${ch >= 0 ? "up" : "down"}">${pctTxt(ch)} ${chLabel}</span></div>
+        </div>
+        <div class="score ${scoreClass(it)}"><b>${it.score}</b><span>${esc(it.label)}</span>${sparkSVG(it.series)}</div>
+      </button>
+      <div class="detail" ${open ? "" : "hidden"}>${open ? detailHTML(it) : ""}</div>
+    </li>`;
+  }).join("");
+  if (state.open) { const it = arr.find(x => x.id === state.open); if (it) drawChart(it); }
+}
+
+function detailHTML(it) {
+  const r = [[30, "1M"], [90, "3M"], [180, "6M"], [365, "1Y"]];
+  return `<div class="ranges" role="group" aria-label="Chart range">${r.map(([d, l]) => `<button data-range="${d}" aria-pressed="${state.range === d}">${l}</button>`).join("")}</div>
+    <div class="chart"><svg aria-label="Price chart"></svg></div>
+    <div class="readout"></div>
+    <div class="stats">
+      <div><small>1 month</small><strong class="chg ${it.ch30 >= 0 ? "up" : "down"}">${pctTxt(it.ch30)}</strong></div>
+      <div><small>3 months</small><strong class="chg ${it.ch90 >= 0 ? "up" : "down"}">${pctTxt(it.ch90)}</strong></div>
+      <div><small>6 months</small><strong class="chg ${it.ch180 >= 0 ? "up" : "down"}">${pctTxt(it.ch180)}</strong></div>
+    </div>
+    <ul class="reasons">${it.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">View on TCGplayer</a>` : ""}`;
+}
+
+function drawChart(it) {
+  const row = document.querySelector(`.row[data-id="${CSS.escape(it.id)}"]`);
+  if (!row) return;
+  const svg = $(".chart svg", row), out = $(".readout", row);
+  const last = new Date(it.series[it.series.length - 1][0]);
+  let pts = it.series.filter(p => (last - new Date(p[0])) / 864e5 <= state.range);
+  if (pts.length < 2) pts = it.series.slice(-2);
+  const W = svg.clientWidth || 600, H = 190, padL = 4, padR = 54, padT = 10, padB = 22;
+  const vals = pts.map(p => p[1]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { hi *= 1.05; lo *= 0.95; }
+  const span = hi - lo; lo -= span * 0.08; hi += span * 0.08;
+  const t0 = new Date(pts[0][0]).getTime(), t1 = new Date(pts[pts.length - 1][0]).getTime() || t0 + 1;
+  const X = t => padL + (t - t0) / ((t1 - t0) || 1) * (W - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  const xy = pts.map(p => [X(new Date(p[0]).getTime()), Y(p[1])]);
+  const up = vals[vals.length - 1] >= vals[0];
+  const col = up ? "var(--up)" : "var(--down)";
+  const ticks = [lo + (hi - lo) * 0.15, lo + (hi - lo) * 0.5, lo + (hi - lo) * 0.85];
+  const fmtD = s => new Date(s + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    ${ticks.map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/>
+      <text x="${W - padR + 6}" y="${Y(v) + 4}" font-size="12" fill="var(--ink-3)">${v >= 100 ? "$" + Math.round(v).toLocaleString() : "$" + v.toFixed(2)}</text>`).join("")}
+    <path d="M${xy.map(p => p.join(",")).join("L")}L${xy[xy.length - 1][0]},${H - padB}L${xy[0][0]},${H - padB}Z" fill="${col}" opacity=".1"/>
+    <polyline points="${xy.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="${padL}" y="${H - 5}" font-size="12" fill="var(--ink-3)">${fmtD(pts[0][0])}</text>
+    <text x="${W - padR}" y="${H - 5}" font-size="12" fill="var(--ink-3)" text-anchor="end">${fmtD(pts[pts.length - 1][0])}</text>
+    <line class="cur" y1="${padT}" y2="${H - padB}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle class="dot" r="4" fill="${col}" visibility="hidden"/>`;
+  const cur = $(".cur", svg), dot = $(".dot", svg);
+  const show = i => {
+    cur.setAttribute("x1", xy[i][0]); cur.setAttribute("x2", xy[i][0]); cur.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", xy[i][0]); dot.setAttribute("cy", xy[i][1]); dot.setAttribute("visibility", "visible");
+    out.textContent = `${fmtD(pts[i][0])}: ${money(pts[i][1])}`;
+  };
+  out.textContent = `${fmtD(pts[0][0])} ${money(vals[0])} → today ${money(vals[vals.length - 1])}`;
+  const move = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+    let best = 0; xy.forEach((p, i) => { if (Math.abs(p[0] - x) < Math.abs(xy[best][0] - x)) best = i; });
+    show(best);
+  };
+  svg.onpointermove = move; svg.onpointerdown = move;
+}
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-game]");
+  if (g) { state.game = g.dataset.game; state.open = null; document.querySelectorAll("[data-game]").forEach(b => b.setAttribute("aria-pressed", b === g)); return render(); }
+  const t = e.target.closest("[data-tab]");
+  if (t) { state.tab = t.dataset.tab; state.open = null; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b === t)); return render(); }
+  const rg = e.target.closest("[data-range]");
+  if (rg) {
+    state.range = +rg.dataset.range;
+    const row = rg.closest(".row");
+    row.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", b === rg));
+    const it = items().find(x => x.id === row.dataset.id); if (it) drawChart(it);
+    return;
+  }
+  const rowBtn = e.target.closest(".row > button");
+  if (rowBtn) {
+    const id = rowBtn.parentElement.dataset.id;
+    state.open = state.open === id ? null : id;
+    render();
+    if (state.open) { const el = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`); el && el.scrollIntoView({ block: "nearest" }); }
+  }
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; state.open = null; render(); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+
+fetch("rankings.json", { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    DATA = d;
+    const when = new Date(d.updated + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    $("#updated").textContent = `Prices from ${when}, using ${d.notes.points} snapshots over ${d.notes.history_days} days.`;
+    render();
+  })
+  .catch(() => { $("#updated").textContent = "Couldn't load prices. The price robot may not have run yet. Check the Actions tab on GitHub, then refresh."; });
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# The daily "price robot". Runs every night after tcgcsv.com updates (~8 PM Eastern).
+# You can also start it by hand: Actions tab -> "Daily prices" -> "Run workflow".
+name: Daily prices
+
+on:
+  schedule:
+    - cron: "47 2 * * *"   # 9:47 PM Eastern (2:47 AM UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Get saved price history (from the data branch)
+        run: |
+          git fetch origin data --depth=1 || echo "No data branch yet - first run"
+          git show origin/data:history.json.gz > history.json.gz 2>/dev/null || rm -f history.json.gz
+          ls -la
+
+      - name: Make sure 7z is installed (for the first-run backfill)
+        run: which 7z || (sudo apt-get update && sudo apt-get install -y p7zip-full)
+
+      - name: Download prices and score everything
+        run: python scripts/build.py
+        env:
+          OUT_DIR: out
+
+      - name: Save to the data branch (this is what the web page reads)
+        run: |
+          cp site/index.html out/index.html
+          touch out/.nojekyll
+          cd out
+          git init -q -b data
+          git config user.name "price-robot"
+          git config user.email "price-robot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Prices for $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
