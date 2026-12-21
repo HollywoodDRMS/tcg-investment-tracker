@@ -66,12 +66,14 @@ h1 {
   padding: 8px 0 10px; min-height: 44px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
 }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mark); }
-.tools { display: flex; gap: 8px; margin-top: 10px; }
+.tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .tools input, .tools select {
   font: inherit; font-size: 16px; color: var(--ink); background: var(--sheet);
   border: 1px solid var(--rule); border-radius: 10px; min-height: 44px; padding: 0 12px;
 }
-.tools input { flex: 1; min-width: 0; }
+.tools input { flex: 1 1 100%; min-width: 0; }
+.tools select { flex: 1; }
+@media (min-width: 600px) { .tools input { flex-basis: 0; } .tools select { flex: 0 0 auto; } }
 .note {
   margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn);
   background: var(--sheet); color: var(--ink-2); font-size: 14px; border-radius: 0 8px 8px 0;
@@ -165,6 +167,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         <option value="ch30">1-month change</option>
         <option value="price">Price</option>
       </select>
+      <select id="minp" aria-label="Lowest price">
+        <option value="0">Any price</option>
+        <option value="50">$50+</option>
+        <option value="100">$100+</option>
+        <option value="500">$500+</option>
+      </select>
     </div>
   </div>
 
@@ -187,7 +195,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </div>
 
 <script>
-const state = { game: "pokemon", tab: "cards", q: "", sort: "score", open: null, range: 180 };
+const state = { game: "pokemon", tab: "cards", q: "", sort: "score", minp: 0, open: null, range: 180 };
 let DATA = null;
 const $ = (s, el = document) => el.querySelector(s);
 const money = v => v == null ? "–" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2));
@@ -215,9 +223,10 @@ function items() {
   let arr = (g[state.tab] || []).slice();
   const q = state.q.trim().toLowerCase();
   if (q) arr = arr.filter(it => (it.name + " " + it.set).toLowerCase().includes(q));
+  if (state.minp) arr = arr.filter(it => it.price >= state.minp);
   const k = state.sort;
   if (k !== "score") arr.sort((a, b) => (b[k] ?? -1e9) - (a[k] ?? -1e9));
-  else if (state.tab === "spikes") arr.sort((a, b) => (b.ch30 ?? 0) - (a.ch30 ?? 0));
+  else if (state.tab === "spikes") arr.sort((a, b) => (b.gain30 ?? 0) - (a.gain30 ?? 0));
   return arr;
 }
 
@@ -335,6 +344,7 @@ document.addEventListener("click", e => {
 });
 $("#q").addEventListener("input", e => { state.q = e.target.value; state.open = null; render(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("#minp").addEventListener("change", e => { state.minp = +e.target.value; state.open = null; render(); });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 
 fetch("rankings.json", { cache: "no-cache" })

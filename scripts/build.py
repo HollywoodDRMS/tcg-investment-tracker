@@ -420,14 +420,17 @@ def build_rankings(hist, today):
         }
         b = buckets[m["game"]]
         if s["spike"]:
-            b["spikes"].append(item)
+            p30 = price_at_age(points, today, 30)
+            if p30 and p30 >= 5:  # skip tiny cards that jumped from pennies (thin, noisy sales)
+                item["gain30"] = round(s["price"] - p30, 2)
+                b["spikes"].append(item)
         else:
             (b["sealed"] if sealed else b["cards"]).append(item)
 
     for g, b in buckets.items():
         b["cards"].sort(key=lambda x: (-x["score"], -x["price"]))
         b["sealed"].sort(key=lambda x: (-x["score"], -x["price"]))
-        b["spikes"].sort(key=lambda x: -(x["ch30"] or 0))
+        b["spikes"].sort(key=lambda x: -x["gain30"])  # biggest dollar jump first
         out["games"][g] = {
             "label": GAMES[g]["label"],
             "cards": b["cards"][:TOP_N_CARDS],
